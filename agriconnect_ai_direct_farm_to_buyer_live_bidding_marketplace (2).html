@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect AI — Direct Farm-to-Buyer Live Bidding Marketplace</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-active { background-color: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+    <!-- Login / OTP Authentication Page -->
+  <div id="authView" class="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full grid md:grid-cols-2 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-green-800 text-white p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2.5 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+              <i data-lucide="sprout" class="w-6 h-6 text-green-100"></i>
+            </div>
+            <span class="font-bold text-xl">AgriConnect AI</span>
+          </div>
+          <h1 class="text-3xl font-bold leading-tight mb-4">Direct Farm-to-Buyer Live Bidding Marketplace</h1>
+          <p class="text-green-100 text-sm leading-relaxed">
+            Eliminate middlemen with transparent stock-market-style crop auctions, 22-language AI voice guidance, and instant sandbox settlements.
+          </p>
+        </div>
+        <div class="mt-8 space-y-2 text-xs text-green-100">
+          <p class="font-semibold uppercase tracking-wider text-green-200">Quick Demo Login (OTP: 123456)</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="quickDemoLogin('farmer','+919845011223','Ramesh Gowda','Shivamogga, Karnataka')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 font-semibold">Farmer: Ramesh</button>
+            <button type="button" onclick="quickDemoLogin('buyer','+919900122334','Arjun Mehta (FreshHarvest Foods)','Bengaluru, Karnataka')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 font-semibold">Buyer: Arjun</button>
+            <button type="button" onclick="quickDemoLogin('admin','+919880099001','Vikram Rao (Admin)','Bengaluru, Karnataka')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 font-semibold">Admin: Vikram</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-8">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold text-green-700 bg-green-50 px-3 py-1.5 rounded-full mb-4">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Firebase OTP Sandbox Auth
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-5">Sign in or Register</h2>
+        <div id="authError" class="hidden mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-sm"></div>
+        <form id="authForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Select Role</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-auth-role="farmer" class="auth-role-btn py-2 rounded-xl text-sm font-semibold bg-green-600 text-white border border-green-600">Farmer</button>
+              <button type="button" data-auth-role="buyer" class="auth-role-btn py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600">Buyer</button>
+              <button type="button" data-auth-role="admin" class="auth-role-btn py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600">Admin</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+            <input id="authName" value="Ramesh Gowda" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" required />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+              <input id="authPhone" value="+919845011223" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Location</label>
+              <input id="authLoc" value="Shivamogga, Karnataka" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" required />
+            </div>
+          </div>
+          <div id="otpBox" class="hidden space-y-2">
+            <div id="smsBanner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs"></div>
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-semibold text-slate-600">Enter 6-Digit Verification OTP</label>
+              <button type="button" id="resendOtpBtn" class="text-xs font-semibold text-green-700 hover:underline">Resend OTP</button>
+            </div>
+            <input id="authOtp" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full border border-green-400 rounded-xl px-3 py-2.5 text-sm font-mono tracking-widest" />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+            <span>Send OTP to Phone</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 flex flex-col justify-between shrink-0">
+      <div>
+        <div class="flex items-center justify-between md:justify-start gap-2.5 px-2 py-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="sprout" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-slate-900 leading-tight">AgriConnect AI</h1>
+              <p id="roleBadge" class="text-xs text-green-700 font-semibold">Farmer Portal</p>
+            </div>
+          </div>
+          <span class="md:hidden text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-semibold">Live Demo</span>
+        </div>
+
+        <!-- Role Switcher (OTP Verified Demo Profiles) -->
+        <div class="mb-4 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Switch Verified Role</p>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-role="farmer" class="role-btn py-1.5 text-xs font-semibold rounded-lg bg-green-600 text-white">Farmer</button>
+            <button data-role="buyer" class="role-btn py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200">Buyer</button>
+            <button data-role="admin" class="role-btn py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200">Admin</button>
+          </div>
+        </div>
+
+        <nav class="space-y-1" id="navMenu">
+          <button data-tab="dashboard" class="nav-btn tab-active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold border">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span>
+          </button>
+          <button data-tab="market" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">
+            <i data-lucide="trending-up" class="w-4 h-4"></i><span>Market Intelligence</span>
+          </button>
+          <button data-tab="equipment" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Agri Equipment</span>
+          </button>
+          <button data-tab="rewards" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">
+            <i data-lucide="award" class="w-4 h-4"></i><span>Rewards</span>
+          </button>
+          <button data-tab="wallet" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 border border-transparent">
+            <i data-lucide="wallet" class="w-4 h-4"></i><span>Sandbox Wallet</span>
+          </button>
+        </nav>
+
+        <button id="openAiBtn" class="mt-4 w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+          <i data-lucide="bot" class="w-4 h-4"></i><span>AI Voice Assistant (22 Lang)</span>
+        </button>
+      </div>
+
+      <div class="border-t border-slate-200 pt-3 mt-4 space-y-2">
+        <div>
+          <p id="activeUserName" class="text-sm font-semibold text-slate-800">Ramesh Gowda</p>
+          <p id="activeUserLoc" class="text-xs text-slate-500">Shivamogga, Karnataka • OTP Verified</p>
+        </div>
+        <button id="signOutBtn" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50">
+          <i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5 md:p-8 overflow-y-auto space-y-6">
+      <!-- Live Ticker Banner -->
+      <div class="bg-green-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="liveTicker">LIVE SOCKET FEED: Sona Masoori Paddy highest bid ₹3,020/Quintal (+6.0% vs expected)</span>
+        </div>
+        <button id="runDemoFlowBtn" class="bg-white text-green-900 hover:bg-green-50 px-3 py-1.5 rounded-lg text-xs font-bold">
+          Simulate Next Live Bid
+        </button>
+      </div>
+
+      <div id="toastBanner" class="hidden p-3.5 rounded-xl bg-green-50 border border-green-300 text-green-900 text-sm font-medium"></div>
+
+      <!-- Dynamic Page Container -->
+      <div id="pageContent"></div>
+    </main>
+  </div>
+
+  <!-- Bidding Modal -->
+  <div id="bidModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-1 rounded-full">Live Stock-Style Auction</span>
+          <h2 id="modalCropTitle" class="text-xl font-bold text-slate-900 mt-1"></h2>
+          <p id="modalCropMeta" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="closeBidModal" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-green-50 border border-green-200 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <p class="text-xs text-green-700 font-medium">Current Highest Bid</p>
+          <p id="modalHighestBid" class="text-2xl font-bold text-green-900"></p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-slate-500">Status</p>
+          <p id="modalStatus" class="text-xs font-bold uppercase text-green-800"></p>
+        </div>
+      </div>
+      <div id="buyerBidControls" class="flex gap-2">
+        <input id="bidAmountInput" type="number" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="Enter higher bid ₹" />
+        <button id="submitBidBtn" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-xl text-sm font-semibold">Place Bid</button>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase text-slate-500 mb-2">Bid History</h3>
+        <div id="modalBidList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Assistant Drawer -->
+  <div id="aiDrawer" class="hidden fixed bottom-4 right-4 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col overflow-hidden">
+    <div class="bg-green-700 text-white px-4 py-3 flex items-center justify-between">
+      <div>
+        <h3 class="font-bold text-sm">AgriConnect AI Assistant</h3>
+        <p class="text-[11px] text-green-100">22 Scheduled Indian Languages • Voice</p>
+      </div>
+      <button id="closeAiBtn" class="p-1 rounded-lg hover:bg-green-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+      <i data-lucide="languages" class="w-4 h-4 text-green-700"></i>
+      <select id="aiLangSelect" class="flex-1 text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white"></select>
+    </div>
+    <div id="aiMessages" class="h-64 overflow-y-auto p-4 space-y-2.5 text-sm"></div>
+    <div class="p-3 border-t border-slate-200 flex items-center gap-2">
+      <button id="aiVoiceBtn" class="p-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50" title="Simulate Bhashini Voice Input">
+        <i data-lucide="mic" class="w-4 h-4"></i>
+      </button>
+      <input id="aiInput" class="flex-1 text-sm border border-slate-300 rounded-xl px-3 py-2" placeholder="Ask about prices or mandis..." />
+      <button id="aiSendBtn" class="p-2 bg-green-600 text-white rounded-xl hover:bg-green-700"><i data-lucide="send" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+
+  <script>
+    const LANGUAGES = [
+      { code: 'en', name: 'English', native: 'English', greeting: 'Namaste!' },
+      { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', greeting: 'ನಮಸ್ಕಾರ!' },
+      { code: 'hi', name: 'Hindi', native: 'हिन्दी', greeting: 'नमस्ते!' },
+      { code: 'ta', name: 'Tamil', native: 'தமிழ்', greeting: 'வணக்கம்!' },
+      { code: 'te', name: 'Telugu', native: 'తెలుగు', greeting: 'నమస్కారం!' },
+      { code: 'ml', name: 'Malayalam', native: 'മലയാളം', greeting: 'നമസ്കാരം!' },
+      { code: 'mr', name: 'Marathi', native: 'मराठी', greeting: 'नमस्कार!' },
+      { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', greeting: 'નમસ્તે!' },
+      { code: 'bn', name: 'Bengali', native: 'বাংলা', greeting: 'নমস্কার!' },
+      { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', greeting: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ!' },
+      { code: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ', greeting: 'ନମସ୍କାର!' },
+      { code: 'as', name: 'Assamese', native: 'অসমীয়া', greeting: 'নমস্কাৰ!' },
+      { code: 'ur', name: 'Urdu', native: 'اردو', greeting: 'آداب!' },
+      { code: 'kok', name: 'Konkani', native: 'कोंकणी', greeting: 'नमस्कार!' },
+      { code: 'mai', name: 'Maithili', native: 'मैथिली', greeting: 'प्रणाम!' },
+      { code: 'ne', name: 'Nepali', native: 'नेपाली', greeting: 'नमस्ते!' },
+      { code: 'ks', name: 'Kashmiri', native: 'कॉशुर', greeting: 'آداب!' },
+      { code: 'sd', name: 'Sindhi', native: 'سنڌي', greeting: 'سلام!' },
+      { code: 'sa', name: 'Sanskrit', native: 'संस्कृतम्', greeting: 'नमस्ते!' },
+      { code: 'doi', name: 'Dogri', native: 'डोगरी', greeting: 'नमस्ते!' },
+      { code: 'brx', name: 'Bodo', native: 'बड़ो', greeting: 'फुंजा!' },
+      { code: 'mni', name: 'Manipuri', native: 'মৈতৈলোন্', greeting: 'খুরুমজরি!' },
+      { code: 'sat', name: 'Santali', native: 'ᱥᱟᱱᱛᱟᱲᱤ', greeting: 'ᱡᱚᱦᱟᱨ!' }
+    ];
+
+    const state = {
+      isAuthenticated: false,
+      authRole: 'farmer',
+      otpSent: false,
+      generatedOtp: null,
+      role: 'farmer',
+      tab: 'dashboard',
+      search: '',
+      category: 'All',
+      activeCropId: null,
+      users: {
+        farmer: { id: 'usr_farmer_01', name: 'Ramesh Gowda', location: 'Shivamogga, Karnataka' },
+        buyer: { id: 'usr_buyer_01', name: 'Arjun Mehta (FreshHarvest Foods)', location: 'Bengaluru, Karnataka' },
+        admin: { id: 'usr_admin_01', name: 'Vikram Rao (Admin)', location: 'Bengaluru, Karnataka' }
+      },
+      crops: [
+        { id: 'crop_101', farmerId: 'usr_farmer_01', farmerName: 'Ramesh Gowda', location: 'Shivamogga, Karnataka', name: 'Sona Masoori Paddy', category: 'Grains', quantity: 25, unit: 'Quintal', quality: 'Grade A (Moisture < 12%)', expectedPrice: 2850, highestBid: 3020, highestBidderName: 'Priya Nair (Malnad Agro)', status: 'live_bidding' },
+        { id: 'crop_102', farmerId: 'usr_farmer_01', farmerName: 'Ramesh Gowda', location: 'Shivamogga, Karnataka', name: 'Malnad Black Pepper', category: 'Spices', quantity: 4, unit: 'Quintal', quality: 'Export Grade Bold', expectedPrice: 58000, highestBid: 60500, highestBidderName: 'Arjun Mehta (FreshHarvest)', status: 'live_bidding' },
+        { id: 'crop_103', farmerId: 'usr_farmer_02', farmerName: 'Lakshmi Devi', location: 'Mandya, Karnataka', name: 'Erode Salem Turmeric', category: 'Spices', quantity: 12, unit: 'Quintal', quality: 'High Curcumin (5.2%)', expectedPrice: 14200, highestBid: 14500, highestBidderName: 'Arjun Mehta (FreshHarvest)', status: 'live_bidding' },
+        { id: 'crop_104', farmerId: 'usr_farmer_02', farmerName: 'Lakshmi Devi', location: 'Mandya, Karnataka', name: 'Organic Finger Millet (Ragi)', category: 'Millets', quantity: 18, unit: 'Quintal', quality: 'Certified Organic Grade A', expectedPrice: 3600, highestBid: 3600, highestBidderName: 'No bids yet', status: 'live_bidding' }
+      ],
+      bids: [
+        { id: 'bid_01', cropId: 'crop_101', buyerId: 'usr_buyer_02', buyerName: 'Priya Nair (Malnad Agro)', amount: 3020, status: 'active', time: '2 mins ago' },
+        { id: 'bid_02', cropId: 'crop_101', buyerId: 'usr_buyer_01', buyerName: 'Arjun Mehta (FreshHarvest)', amount: 2950, status: 'outbid', time: '14 mins ago' },
+        { id: 'bid_03', cropId: 'crop_102', buyerId: 'usr_buyer_01', buyerName: 'Arjun Mehta (FreshHarvest)', amount: 60500, status: 'active', time: '1 hr ago' }
+      ],
+      orders: [],
+      walletBalance: 250000,
+      transactions: [
+        { id: 'txn_01', type: 'WALLET TOPUP SANDBOX', receipt: 'RCPT-SBX-1001', amount: 250000 }
+      ],
+      rewardPoints: 200,
+      rewardHistory: [
+        { reason: 'Farmer registration welcome bonus', points: 100 },
+        { reason: 'Listed 2 verified crops (Sona Masoori Paddy, Black Pepper)', points: 100 }
+      ],
+      equipment: [
+        { id: 'eq_01', name: 'High-Yield Sona Masoori Seeds (25 kg)', category: 'Seeds', price: 1850, discount: 15, points: 250 },
+        { id: 'eq_02', name: 'Neem-Coated Organic NPK Bio-Fertilizer (50 kg)', category: 'Fertilizers', price: 1200, discount: 20, points: 180 },
+        { id: 'eq_03', name: 'Solar-Powered Battery Knapsack Sprayer (16L)', category: 'Equipment', price: 4600, discount: 25, points: 500 },
+        { id: 'eq_04', name: 'Digital Soil Moisture & pH Meter', category: 'Tools', price: 1450, discount: 10, points: 150 }
+      ],
+      aiHistory: [
+        { role: 'assistant', text: 'ನಮಸ್ಕಾರ! Ask me about Shivamogga mandi prices, crop demand, or live bidding in any of the 22 Indian languages.' }
+      ],
+      marketChart: null,
+      demandChart: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    function render() {
+      const authEl = document.getElementById('authView');
+      const appEl = document.getElementById('app');
+      if (!state.isAuthenticated) {
+        authEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+      authEl.classList.add('hidden');
+      appEl.classList.remove('hidden');
+      const u = state.users[state.role];
+      document.getElementById('roleBadge').textContent = state.role.charAt(0).toUpperCase() + state.role.slice(1) + ' Portal';
+      document.getElementById('activeUserName').textContent = u.name;
+      document.getElementById('activeUserLoc').textContent = u.location + ' • OTP Verified';
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const active = btn.dataset.role === state.role;
+        btn.className = `role-btn py-1.5 text-xs font-semibold rounded-lg ${active ? 'bg-green-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.tab;
+        btn.className = `nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm border ${active ? 'tab-active font-semibold' : 'font-medium text-slate-600 hover:bg-slate-50 border-transparent'}`;
+      });
+
+      const container = document.getElementById('pageContent');
+      if (state.tab === 'market') renderMarket(container);
+      else if (state.tab === 'equipment') renderEquipment(container);
+      else if (state.tab === 'rewards') renderRewards(container);
+      else if (state.tab === 'wallet') renderWallet(container);
+      else if (state.role === 'farmer') renderFarmer(container);
+      else if (state.role === 'buyer') renderBuyer(container);
+      else renderAdmin(container);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderFarmer(el) {
+      const myCrops = state.crops.filter(c => c.farmerId === 'usr_farmer_01');
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Farmer Dashboard</h2>
+            <p class="text-sm text-slate-500">Add crop listings, review live buyer bids, and earn reward points.</p>
+          </div>
+          <div class="flex gap-3">
+            <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2 text-sm font-semibold">${myCrops.length} Active Listings</div>
+            <div class="bg-green-50 border border-green-200 rounded-2xl px-4 py-2 text-sm font-bold text-green-900">${state.rewardPoints} Reward Pts</div>
+          </div>
+        </div>
+        <div class="grid lg:grid-cols-3 gap-6">
+          <form id="addCropForm" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3 h-fit">
+            <h3 class="font-bold text-slate-900">Publish New Crop (+50 Pts)</h3>
+            <input id="newCropName" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="Crop Name (e.g. Arecanut)" required />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="newCropCat" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                <option>Grains</option><option>Spices</option><option>Millets</option>
+              </select>
+              <input id="newCropQty" type="number" value="10" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="Quintals" required />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="newCropQual" value="Grade A" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" required />
+              <input id="newCropPrice" type="number" value="3200" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="Expected ₹" required />
+            </div>
+            <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl text-sm font-semibold">Publish Crop Listing</button>
+          </form>
+          <div class="lg:col-span-2 grid sm:grid-cols-2 gap-4">
+            ${myCrops.map(c => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <span class="text-[11px] font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded-full">${c.category}</span>
+                    <h4 class="font-bold text-slate-900 mt-1">${c.name}</h4>
+                    <p class="text-xs text-slate-500">${c.quantity} ${c.unit} • ${c.quality}</p>
+                  </div>
+                  <span class="text-[11px] font-bold uppercase text-slate-500">${c.status.replace('_', ' ')}</span>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                  <div>
+                    <p class="text-[11px] text-slate-500">Highest Bid</p>
+                    <p class="text-lg font-bold text-green-800">₹${c.highestBid.toLocaleString('en-IN')}</p>
+                  </div>
+                  <button onclick="openBidModal('${c.id}')" class="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">Review Bids</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('addCropForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newCropName').value.trim();
+        const cat = document.getElementById('newCropCat').value;
+        const qty = Number(document.getElementById('newCropQty').value);
+        const qual = document.getElementById('newCropQual').value.trim();
+        const price = Number(document.getElementById('newCropPrice').value);
+        state.crops.unshift({
+          id: 'crop_' + Date.now(), farmerId: 'usr_farmer_01', farmerName: 'Ramesh Gowda',
+          location: 'Shivamogga, Karnataka', name, category: cat, quantity: qty, unit: 'Quintal',
+          quality: qual, expectedPrice: price, highestBid: price, highestBidderName: 'No bids yet', status: 'live_bidding'
+        });
+        state.rewardPoints += 50;
+        state.rewardHistory.unshift({ reason: `Listed crop: ${name}`, points: 50 });
+        showToast(`Published ${name}! +50 reward points awarded.`);
+        render();
+      });
+    }
+
+    function renderBuyer(el) {
+      const filtered = state.crops.filter(c =>
+        (state.category === 'All' || c.category === state.category) &&
+        (!state.search || c.name.toLowerCase().includes(state.search.toLowerCase()) || c.location.toLowerCase().includes(state.search.toLowerCase()))
+      );
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Buyer Live Marketplace</h2>
+            <p class="text-sm text-slate-500">Search crops, place live bids, and pay via Razorpay sandbox wallet.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2 text-sm">
+            Sandbox Wallet: <strong class="text-green-800">₹${state.walletBalance.toLocaleString('en-IN')}</strong>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="buyerSearchInput" value="${state.search}" placeholder="Search crops or Karnataka mandis..." class="flex-1 min-w-[220px] bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          ${['All', 'Grains', 'Spices', 'Millets'].map(cat => `
+            <button onclick="setCat('${cat}')" class="px-4 py-2 rounded-xl text-sm font-semibold border ${state.category === cat ? 'bg-green-600 text-white border-green-600' : 'bg-white border-slate-200 text-slate-600'}">${cat}</button>
+          `).join('')}
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${filtered.map(c => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full">${c.category}</span>
+                <span class="text-[11px] font-bold uppercase text-slate-500">${c.status.replace('_', ' ')}</span>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-lg">${c.name}</h3>
+                <p class="text-xs text-slate-500">${c.farmerName} • ${c.location}</p>
+                <p class="text-xs text-slate-600 mt-1">${c.quantity} ${c.unit} • ${c.quality}</p>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                <div>
+                  <p class="text-[11px] text-slate-500">Highest Bid</p>
+                  <p class="text-lg font-bold text-green-800">₹${c.highestBid.toLocaleString('en-IN')}</p>
+                </div>
+                <button onclick="openBidModal('${c.id}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">Bid Now</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="font-bold text-slate-900 mb-3">Accepted Orders & Sandbox Checkout (${state.orders.length})</h3>
+          ${state.orders.length === 0 ? '<p class="text-sm text-slate-500">No accepted orders yet. Switch to Farmer to accept a bid, then pay here.</p>' : state.orders.map(o => `
+            <div class="flex flex-wrap justify-between items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 mb-2">
+              <div>
+                <p class="font-semibold text-sm">${o.cropName} — ₹${o.totalAmount.toLocaleString('en-IN')}</p>
+                <p class="text-xs text-slate-500">Order ${o.id} • Payment: ${o.paymentStatus}</p>
+              </div>
+              ${o.paymentStatus === 'pending' ? `<button onclick="paySandboxOrder('${o.id}')" class="bg-green-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">Pay via Sandbox Wallet</button>` : '<span class="text-xs font-bold text-green-700">PAID (SANDBOX)</span>'}
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('buyerSearchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+    }
+
+    function renderMarket(el) {
+      el.innerHTML = `
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Market Intelligence & Price Forecasting</h2>
+          <p class="text-sm text-slate-500">Clearly separates historical actual mandi benchmarks from simulated AI forecasts.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          <strong>Transparency Notice:</strong> Jul–Nov 2026 values are actual benchmark mandi records (INR/Quintal). Dec 2026–Jan 2027 dashed values are simulated AI predictions for demo purposes.
+        </div>
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2">Sona Masoori Paddy — Actual vs. Simulated Forecast</h3>
+            <div class="relative h-72"><canvas id="marketPriceCanvas"></canvas></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2">Crop Demand Index (0–100)</h3>
+            <div class="relative h-72"><canvas id="demandCanvas"></canvas></div>
+          </div>
+        </div>
+      `;
+      if (state.marketChart) state.marketChart.destroy();
+      if (state.demandChart) state.demandChart.destroy();
+      state.marketChart = new Chart(document.getElementById('marketPriceCanvas'), {
+        type: 'line',
+        data: {
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec (Sim)', 'Jan (Sim)'],
+          datasets: [
+            { label: 'Actual Mandi Price (₹)', data: [2650, 2720, 2810, 2890, 2980, null, null], borderColor: '#15803d', backgroundColor: '#15803d', tension: 0.3 },
+            { label: 'Simulated AI Forecast (₹)', data: [null, null, null, null, 2980, 3120, 3240], borderColor: '#f59e0b', borderDash: [6, 6], tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      state.demandChart = new Chart(document.getElementById('demandCanvas'), {
+        type: 'bar',
+        data: {
+          labels: ['Black Pepper', 'Sona Masoori', 'Turmeric', 'Organic Ragi'],
+          datasets: [{ label: 'Demand Index', data: [94, 88, 82, 79], backgroundColor: '#16a34a', borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+    }
+
+    function renderEquipment(el) {
+      el.innerHTML = `
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Agricultural Equipment Marketplace</h2>
+            <p class="text-sm text-slate-500">Redeem reward points for discounts on seeds, bio-fertilizers, and tools.</p>
+          </div>
+          <div class="bg-green-50 border border-green-200 px-4 py-2 rounded-xl text-sm font-bold text-green-900">${state.rewardPoints} Points Available</div>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${state.equipment.map(eq => `
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-3">
+              <div>
+                <span class="text-xs font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded-full">${eq.category}</span>
+                <h3 class="font-bold text-slate-900 mt-2 text-sm">${eq.name}</h3>
+              </div>
+              <div class="space-y-2">
+                <div class="flex justify-between text-sm">
+                  <span class="font-bold">₹${eq.price.toLocaleString('en-IN')}</span>
+                  <span class="text-xs font-semibold text-amber-700">${eq.discount}% OFF (${eq.points} pts)</span>
+                </div>
+                <button onclick="redeemEq('${eq.id}')" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl text-xs font-semibold">Redeem ${eq.points} Pts</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRewards(el) {
+      el.innerHTML = `
+        <div class="bg-gradient-to-r from-green-700 to-emerald-600 text-white p-6 rounded-2xl">
+          <p class="text-xs uppercase tracking-wider text-green-100">AgriConnect Loyalty Program</p>
+          <h2 class="text-3xl font-bold mt-1">${state.rewardPoints} Reward Points</h2>
+          <p class="text-sm text-green-100 mt-1">Earn +100 pts on registration, +50 pts per listing, and +100 pts per completed sale.</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
+          <h3 class="font-bold text-slate-900 mb-2">Reward History</h3>
+          ${state.rewardHistory.map(r => `
+            <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 text-sm">
+              <span>${r.reason}</span>
+              <span class="font-bold ${r.points >= 0 ? 'text-green-700' : 'text-amber-700'}">${r.points >= 0 ? '+' + r.points : r.points} pts</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderWallet(el) {
+      el.innerHTML = `
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Buyer Sandbox Wallet</h2>
+          <p class="text-sm text-slate-500">Razorpay test mode — no real payments are processed in demo mode.</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-green-800 text-white p-6 rounded-2xl">
+            <p class="text-xs uppercase text-green-200">Demo Sandbox Balance</p>
+            <p class="text-4xl font-bold my-3">₹${state.walletBalance.toLocaleString('en-IN')}</p>
+            <p class="text-xs text-green-200">Razorpay Sandbox Mode Active</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-900">Sandbox Top-Up</h3>
+            <input id="topupAmtInput" type="number" value="25000" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="topupWallet()" class="w-full bg-green-600 text-white py-2.5 rounded-xl text-sm font-semibold">Add Demo Funds</button>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
+          <h3 class="font-bold text-slate-900 mb-2">Transaction History & Receipts</h3>
+          ${state.transactions.map(t => `
+            <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 text-sm">
+              <div><p class="font-semibold text-xs">${t.type}</p><p class="text-xs text-slate-500">${t.receipt}</p></div>
+              <span class="font-bold">${t.amount >= 0 ? '+' : ''}₹${t.amount.toLocaleString('en-IN')}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderAdmin(el) {
+      const vol = state.orders.reduce((s, o) => s + o.totalAmount, 0);
+      el.innerHTML = `
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Admin Platform Monitor</h2>
+          <p class="text-sm text-slate-500">Real-time oversight of farmers, buyers, bids, and sandbox settlements.</p>
+        </div>
+        <div class="grid sm:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs text-slate-500">Active Crops</p><p class="text-2xl font-bold">${state.crops.length}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs text-slate-500">Total Bids</p><p class="text-2xl font-bold">${state.bids.length}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs text-slate-500">Orders Generated</p><p class="text-2xl font-bold">${state.orders.length}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><p class="text-xs text-slate-500">Order Volume</p><p class="text-2xl font-bold">₹${vol.toLocaleString('en-IN')}</p></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
+          <h3 class="font-bold text-slate-900 mb-2">Live Bid Ledger</h3>
+          ${state.bids.map(b => `
+            <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 text-xs">
+              <span><strong>${b.buyerName}</strong> on ${b.cropId} (${b.status})</span>
+              <span class="font-bold text-green-800">₹${b.amount.toLocaleString('en-IN')}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.setCat = (cat) => { state.category = cat; render(); };
+
+    window.openBidModal = (cropId) => {
+      state.activeCropId = cropId;
+      const crop = state.crops.find(c => c.id === cropId);
+      document.getElementById('modalCropTitle').textContent = crop.name;
+      document.getElementById('modalCropMeta').textContent = `${crop.quantity} ${crop.unit} • ${crop.quality} • ${crop.location}`;
+      document.getElementById('modalHighestBid').textContent = `₹${crop.highestBid.toLocaleString('en-IN')}/${crop.unit}`;
+      document.getElementById('modalStatus').textContent = crop.status.replace('_', ' ');
+      document.getElementById('bidAmountInput').value = crop.highestBid + 50;
+      document.getElementById('buyerBidControls').style.display = (state.role === 'buyer' && crop.status === 'live_bidding') ? 'flex' : 'none';
+
+      const cropBids = state.bids.filter(b => b.cropId === cropId).sort((a, b) => b.amount - a.amount);
+      document.getElementById('modalBidList').innerHTML = cropBids.map(b => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          <div><p class="font-semibold">${b.buyerName}</p><p class="text-xs text-slate-500">${b.time} • ${b.status.toUpperCase()}</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-green-800">₹${b.amount.toLocaleString('en-IN')}</span>
+            ${state.role === 'farmer' && b.status === 'active' ? `<button onclick="acceptBid('${b.id}')" class="bg-green-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">Accept</button>` : ''}
+          </div>
+        </div>
+      `).join('') || '<p class="text-sm text-slate-500">No bids yet.</p>';
+      document.getElementById('bidModal').classList.remove('hidden');
+    };
+
+    window.acceptBid = (bidId) => {
+      const bid = state.bids.find(b => b.id === bidId);
+      const crop = state.crops.find(c => c.id === bid.cropId);
+      bid.status = 'accepted';
+      crop.status = 'accepted';
+      const ord = {
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        cropName: crop.name,
+        totalAmount: crop.quantity * bid.amount,
+        paymentStatus: 'pending'
+      };
+      state.orders.unshift(ord);
+      document.getElementById('bidModal').classList.add('hidden');
+      showToast(`Accepted bid ₹${bid.amount}! Order ${ord.id} generated for buyer checkout.`);
+      render();
+    };
+
+    window.paySandboxOrder = (orderId) => {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (!ord || state.walletBalance < ord.totalAmount) return showToast('Insufficient sandbox balance!');
+      state.walletBalance -= ord.totalAmount;
+      ord.paymentStatus = 'paid_sandbox';
+      const rcpt = 'RCPT-SBX-' + Math.floor(10000 + Math.random() * 89999);
+      state.transactions.unshift({ id: 'txn_' + Date.now(), type: 'CROP PAYMENT SANDBOX', receipt: rcpt, amount: -ord.totalAmount });
+      state.rewardPoints += 100;
+      state.rewardHistory.unshift({ reason: `Completed sale of ${ord.cropName} (${ord.id})`, points: 100 });
+      showToast(`Sandbox payment complete (${rcpt})! Farmer awarded +100 reward points.`);
+      render();
+    };
+
+    window.topupWallet = () => {
+      const amt = Number(document.getElementById('topupAmtInput').value);
+      if (amt > 0) {
+        state.walletBalance += amt;
+        state.transactions.unshift({ id: 'txn_' + Date.now(), type: 'WALLET TOPUP SANDBOX', receipt: 'RCPT-SBX-' + Math.floor(1000 + Math.random() * 9000), amount: amt });
+        showToast(`Added ₹${amt.toLocaleString('en-IN')} in Razorpay sandbox mode.`);
+        render();
+      }
+    };
+
+    window.redeemEq = (eqId) => {
+      const eq = state.equipment.find(e => e.id === eqId);
+      if (state.rewardPoints < eq.points) return showToast(`Need ${eq.points} points (current: ${state.rewardPoints}).`);
+      state.rewardPoints -= eq.points;
+      state.rewardHistory.unshift({ reason: `Redeemed ${eq.discount}% off ${eq.name}`, points: -eq.points });
+      showToast(`Voucher unlocked for ${eq.discount}% off ${eq.name}!`);
+      render();
+    };
+
+    document.getElementById('submitBidBtn').addEventListener('click', () => {
+      const crop = state.crops.find(c => c.id === state.activeCropId);
+      const amt = Number(document.getElementById('bidAmountInput').value);
+      if (amt <= crop.highestBid) return showToast(`Bid must exceed ₹${crop.highestBid}`);
+      state.bids.forEach(b => { if (b.cropId === crop.id && b.status === 'active') b.status = 'outbid'; });
+      state.bids.unshift({ id: 'bid_' + Date.now(), cropId: crop.id, buyerId: 'usr_buyer_01', buyerName: state.users.buyer.name, amount: amt, status: 'active', time: 'Just now' });
+      crop.highestBid = amt;
+      document.getElementById('liveTicker').textContent = `LIVE SOCKET FEED: ${crop.name} new highest bid ₹${amt.toLocaleString('en-IN')}/${crop.unit}`;
+      window.openBidModal(crop.id);
+      render();
+    });
+
+    document.getElementById('runDemoFlowBtn').addEventListener('click', () => {
+      const crop = state.crops[0];
+      crop.highestBid += 80;
+      state.bids.unshift({ id: 'bid_' + Date.now(), cropId: crop.id, buyerId: 'usr_buyer_02', buyerName: 'Priya Nair (Malnad Agro)', amount: crop.highestBid, status: 'active', time: 'Just now' });
+      document.getElementById('liveTicker').textContent = `LIVE SOCKET FEED: ${crop.name} jumped to ₹${crop.highestBid.toLocaleString('en-IN')}/${crop.unit}!`;
+      render();
+    });
+
+    document.getElementById('closeBidModal').addEventListener('click', () => document.getElementById('bidModal').classList.add('hidden'));
+    document.querySelectorAll('.role-btn').forEach(b => b.addEventListener('click', () => { state.role = b.dataset.role; state.tab = 'dashboard'; render(); }));
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); }));
+
+    // AI Drawer
+    const langSel = document.getElementById('aiLangSelect');
+    LANGUAGES.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l.code;
+      opt.textContent = `${l.name} (${l.native})`;
+      langSel.appendChild(opt);
+    });
+    langSel.value = 'kn';
+
+    function renderAi() {
+      document.getElementById('aiMessages').innerHTML = state.aiHistory.map(m => `
+        <div class="p-3 rounded-xl ${m.role === 'user' ? 'bg-green-600 text-white ml-8' : 'bg-slate-100 text-slate-800 mr-6'}">${m.text}</div>
+      `).join('');
+    }
+    document.getElementById('openAiBtn').addEventListener('click', () => { document.getElementById('aiDrawer').classList.remove('hidden'); renderAi(); });
+    document.getElementById('closeAiBtn').addEventListener('click', () => document.getElementById('aiDrawer').classList.add('hidden'));
+    document.getElementById('aiSendBtn').addEventListener('click', () => {
+      const val = document.getElementById('aiInput').value.trim();
+      if (!val) return;
+      const lang = LANGUAGES.find(l => l.code === langSel.value) || LANGUAGES[0];
+      state.aiHistory.push({ role: 'user', text: val });
+      state.aiHistory.push({ role: 'assistant', text: `[${lang.name} Mode] ${lang.greeting} Shivamogga APMC Sona Masoori benchmark is ₹2,980/Quintal; live AgriConnect bids are averaging ₹3,020/Quintal (+1.3% above mandi).` });
+      document.getElementById('aiInput').value = '';
+      renderAi();
+    });
+    document.getElementById('aiVoiceBtn').addEventListener('click', () => {
+      const lang = LANGUAGES.find(l => l.code === langSel.value) || LANGUAGES[0];
+      state.aiHistory.push({ role: 'user', text: '🎤 [Voice Input] What is today’s Sona Masoori Paddy price?' });
+      state.aiHistory.push({ role: 'assistant', text: `[Bhashini/Whisper ${lang.name}] ${lang.greeting} Current Sona Masoori benchmark is ₹2,980/Quintal. Demand Index is 88/100.` });
+      renderAi();
+    });
+
+
+    document.querySelectorAll('.auth-role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.authRole = btn.dataset.authRole;
+        document.querySelectorAll('.auth-role-btn').forEach(b => {
+          const active = b.dataset.authRole === state.authRole;
+          b.className = `auth-role-btn py-2 rounded-xl text-sm font-semibold border ${active ? 'bg-green-600 text-white border-green-600' : 'border-slate-200 text-slate-600'}`;
+        });
+      });
+    });
+
+    window.quickDemoLogin = (role, phone, name, loc) => {
+      state.role = role;
+      state.authRole = role;
+      state.users[role] = { id: state.users[role].id, name, location: loc };
+      state.isAuthenticated = true;
+      state.tab = 'dashboard';
+      showToast(`Signed in as ${name} (${role.toUpperCase()}) via Firebase OTP Sandbox.`);
+      render();
+    };
+
+    function dispatchOtpToPhone() {
+      const errEl = document.getElementById('authError');
+      const phone = document.getElementById('authPhone').value.replace(/\s+/g, '');
+      if (!/^\+?[0-9]{10,14}$/.test(phone)) {
+        errEl.textContent = 'Please enter a valid 10–14 digit phone number (e.g. +919845011223).';
+        errEl.classList.remove('hidden');
+        return false;
+      }
+      errEl.classList.add('hidden');
+      state.generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      state.otpSent = true;
+      document.getElementById('otpBox').classList.remove('hidden');
+      document.getElementById('smsBanner').innerHTML = `<strong>SMS Sent (Demo Gateway) to ${phone}:</strong> Your AgriConnect AI verification OTP is <span class="font-mono font-bold text-green-900">${state.generatedOtp}</span>`;
+      document.getElementById('authOtp').value = '';
+      document.getElementById('authSubmitBtn').innerHTML = '<span>Verify OTP & Enter Dashboard</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+      if (window.lucide) window.lucide.createIcons();
+      return true;
+    }
+
+    document.getElementById('resendOtpBtn').addEventListener('click', () => {
+      dispatchOtpToPhone();
+    });
+
+    document.getElementById('authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+      if (!state.otpSent) {
+        dispatchOtpToPhone();
+        return;
+      }
+      const otp = document.getElementById('authOtp').value.trim();
+      if (!otp || (otp !== state.generatedOtp && otp !== '123456')) {
+        errEl.textContent = `Invalid OTP. Please enter the 6-digit code sent to your phone (${state.generatedOtp}).`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const name = document.getElementById('authName').value.trim();
+      const loc = document.getElementById('authLoc').value.trim();
+      state.role = state.authRole;
+      state.users[state.role] = { id: state.users[state.role].id, name, location: loc };
+      state.isAuthenticated = true;
+      state.otpSent = false;
+      state.generatedOtp = null;
+      state.tab = 'dashboard';
+      showToast(`Welcome, ${name}! Phone number verified via OTP.`);
+      render();
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', () => {
+      state.isAuthenticated = false;
+      state.otpSent = false;
+      document.getElementById('otpBox').classList.add('hidden');
+      document.getElementById('authSubmitBtn').innerHTML = '<span>Send OTP to Phone</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
